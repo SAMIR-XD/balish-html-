@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বালিশ ও বেবি সেট — দৈনিক হিসাব</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cream:#FDF6EC;--ink:#1A2332;--muted:#6B7A8D;
+    --accent:#2563EB;--accent-light:#DBEAFE;
+    --success:#059669;--danger:#DC2626;
+    --border:#E2E8F0;--card:#fff;
+    --shadow:0 2px 14px rgba(26,35,50,0.09);
+    --baby:#7C3AED;--baby-light:#EDE9FE;
+  }
+  body{font-family:'Hind Siliguri',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+  /* HEADER */
+  header{background:var(--ink);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{font-size:1.2rem;font-weight:700}
+  .brand p{font-size:0.78rem;color:#94A3B8;margin-top:2px}
+  #today-date{font-size:0.82rem;color:#CBD5E1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:6px 12px;white-space:nowrap}
+
+  /* TABS */
+  .tab-bar{display:flex;background:var(--ink);border-top:1px solid rgba(255,255,255,0.08)}
+  .tab-btn{flex:1;padding:13px 8px;border:none;background:transparent;color:#94A3B8;font-family:inherit;font-size:0.92rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s}
+  .tab-btn.active{color:#fff;border-bottom-color:#fff}
+  .tab-btn.active.baby{border-bottom-color:#A78BFA;color:#A78BFA}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+
+  /* STATS */
+  .stats-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px}
+  .stat-card{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid transparent}
+  .stat-card.blue{border-color:var(--accent)}.stat-card.green{border-color:var(--success)}
+  .stat-card.orange{border-color:#F59E0B}.stat-card.purple{border-color:var(--baby)}
+  .stat-label{font-size:0.73rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+  .stat-value{font-size:1.7rem;font-weight:700;line-height:1.1;margin-top:2px}
+  .stat-sub{font-size:0.72rem;color:var(--muted);margin-top:2px}
+
+  /* MAIN */
+  main{padding:0 16px 40px}
+
+  /* FORM CARD */
+  .form-card{background:var(--card);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .form-card h2{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+  .form-card h2.baby-title{color:var(--baby)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:0.75rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:0.93rem;background:#FAFBFC;color:var(--ink);outline:none;transition:border-color 0.2s}
+  .field input:focus,.field select:focus{border-color:var(--accent);background:#fff}
+  .field.baby-field input:focus,.field.baby-field select:focus{border-color:var(--baby)}
+
+  /* COLOR SELECTOR */
+  .color-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .color-opt{display:flex;align-items:center;gap:7px;padding:9px 10px;border:2px solid var(--border);border-radius:9px;cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.15s;background:#FAFBFC;user-select:none}
+  .color-opt:hover{border-color:#94A3B8;background:#F1F5F9}
+  .color-opt.selected{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
+  .color-opt.selected.baby-color{border-color:var(--baby);background:var(--baby-light);color:var(--baby)}
+  .color-opt .cdot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(0,0,0,0.12)}
+  .custom-color-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .custom-color-row input[type=text]{flex:1}
+  .custom-color-row input[type=color]{width:42px;height:38px;border:1.5px solid var(--border);border-radius:8px;padding:2px;cursor:pointer;background:#FAFBFC}
+
+  /* ROW 2 COL */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .btn{padding:12px;width:100%;border:none;border-radius:9px;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.15s;margin-top:4px}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:active{background:#1D4ED8}
+  .btn-baby{background:var(--baby);color:#fff}
+  .btn-baby:active{background:#6D28D9}
+  .btn-sm{padding:5px 11px;font-size:0.78rem;width:auto;margin-top:0;font-weight:600}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:0.82rem;padding:8px 14px;width:auto;margin-top:0}
+  .btn-outline:hover{background:#F1F5F9}
+  .btn-red{background:#FEE2E2;color:var(--danger)}
+  .btn-red:active{background:var(--danger);color:#fff}
+
+  /* TABLE CARD */
+  .table-card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+  .table-head{padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .table-head h2{font-size:0.95rem;font-weight:700}
+  .rec-count{font-size:0.78rem;color:var(--muted)}
+  .filter-row{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0;align-items:center}
+  .filter-row select,.filter-row input[type=date]{padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:0.85rem;background:var(--card);color:var(--ink);outline:none;flex:1;min-width:100px}
+  .table-wrap{overflow-x:auto;margin-top:12px}
+  table{width:100%;border-collapse:collapse}
+  thead tr{background:#F8FAFC}
+  th{padding:10px 12px;text-align:left;font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border);white-space:nowrap}
+  tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+  tbody tr:last-child{border-bottom:none}
+  td{padding:10px 12px;font-size:0.88rem;vertical-align:middle}
+  .color-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;font-size:0.8rem;font-weight:500;background:#F1F5F9}
+  .cdot-sm{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,0.1)}
+  .qty-badge{display:inline-block;background:var(--accent-light);color:var(--accent);border-radius:6px;padding:2px 9px;font-weight:700;font-size:0.82rem}
+  .qty-badge.baby{background:var(--baby-light);color:var(--baby)}
+  .empty-state{text-align:center;padding:40px 16px;color:var(--muted)}
+  .empty-state .icon{font-size:2.4rem;margin-bottom:8px}
+  .empty-state p{font-size:0.88rem}
+
+  /* SUMMARY */
+  .summary-section{padding:14px 16px;border-top:2px solid var(--border);margin-top:4px}
+  .summary-title{font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .sum-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:#F8FAFC;border:1px solid var(--border)}
+  .sum-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;border:2px solid rgba(0,0,0,0.1)}
+  .sum-name{font-size:0.82rem;font-weight:600}
+  .sum-count{font-size:0.72rem;color:var(--muted)}
+
+  /* SHARE MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100;align-items:flex-end;justify-content:center}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:520px;max-height:85vh;overflow-y:auto}
+  .modal h3{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+  .modal .sub{font-size:0.82rem;color:var(--muted);margin-bottom:16px}
+  #reportBox{width:100%;min-height:200px;padding:12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Courier New',monospace;font-size:0.82rem;resize:vertical;background:#F8FAFC;color:var(--ink);outline:none}
+  .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .btn-copy{background:var(--ink);color:#fff;border:none;border-radius:9px;padding:12px;font-family:inherit;font-weight:700;font-size:0.93rem;cursor:pointer}
+  .btn-share{background:#25D366;color:#fff;border:none;border-radius:9px;padding:12px;font-family:inherit;font-weight:700;font-size:0.93rem;cursor:pointer}
+  .btn-close-modal{background:#F1F5F9;color:var(--ink);border:none;border-radius:9px;padding:11px;font-family:inherit;font-weight:600;font-size:0.88rem;cursor:pointer;width:100%;margin-top:8px}
+  .share-date-filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .share-date-filter input,.share-date-filter select{flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:0.85rem;outline:none;min-width:120px}
+
+  /* Toast */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:30px;font-size:0.85rem;font-weight:600;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none}
+  #toast.show{opacity:1}
+
+  @media(min-width:480px){
+    .stats-bar{grid-template-columns:repeat(4,1fr)}
+    .color-selector{grid-template-columns:repeat(4,1fr)}
+    main{padding:0 24px 40px}
+    header{padding:18px 24px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span style="font-size:1.6rem">🛏️</span>
+    <div>
+      <h1>বালিশ ও বেবি সেট হিসাব</h1>
+      <p>দৈনিক বিক্রয় রেকর্ড ট্র্যাকার</p>
+    </div>
+  </div>
+  <div id="today-date"></div>
+</header>
+
+<!-- Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('balish',this)">🛏️ বালিশ</button>
+  <button class="tab-btn baby" onclick="switchTab('baby',this)">🧸 বেবি সেট</button>
+  <button class="tab-btn" onclick="openShareModal()">📤 রিপোর্ট পাঠান</button>
+</div>
+
+<!-- ═══════════════ BALISH TAB ═══════════════ -->
+<div id="tab-balish" class="tab-panel active">
+
+  <div class="stats-bar">
+    <div class="stat-card blue"><div class="stat-label">আজ বালিশ</div><div class="stat-value" id="bs-today">০</div><div class="stat-sub">পিস</div></div>
+    <div class="stat-card green"><div class="stat-label">মোট বালিশ</div><div class="stat-value" id="bs-total">০</div><div class="stat-sub">পিস</div></div>
+    <div class="stat-card orange"><div class="stat-label">এন্ট্রি</div><div class="stat-value" id="bs-records">০</div><div class="stat-sub">টি</div></div>
+    <div class="stat-card purple"><div class="stat-label">কালার</div><div class="stat-value" id="bs-colors">০</div><div class="stat-sub">ধরন</div></div>
+  </div>
+
+  <main>
+    <!-- Entry Form -->
+    <div class="form-card">
+      <h2>➕ বালিশ বিক্রয় যোগ করুন</h2>
+
+      <div class="field">
+        <label>তারিখ</label>
+        <input type="date" id="b-date">
+      </div>
+
+      <div class="field">
+        <label>কালার বেছে নিন</label>
+        <div class="color-selector" id="bColorSelector">
+          <div class="color-opt" data-color="লাল" data-hex="#EF4444" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#EF4444"></span>লাল
+          </div>
+          <div class="color-opt" data-color="নীল" data-hex="#3B82F6" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#3B82F6"></span>নীল
+          </div>
+          <div class="color-opt" data-color="কফি" data-hex="#92400E" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#92400E"></span>কফি
+          </div>
+          <div class="color-opt" data-color="এশ" data-hex="#94A3B8" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#94A3B8"></span>এশ
+          </div>
+          <div class="color-opt" data-color="সবুজ" data-hex="#22C55E" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#22C55E"></span>সবুজ
+          </div>
+          <div class="color-opt" data-color="other" data-hex="#cccccc" onclick="selectColor('b',this)">
+            <span class="cdot" style="background:#cccccc"></span>অন্য
+          </div>
+        </div>
+        <div class="custom-color-row" id="b-custom-row" style="display:none">
+          <input type="text" id="b-custom-name" placeholder="কালারের নাম লিখুন">
+          <input type="color" id="b-custom-hex" value="#cccccc">
+        </div>
+        <input type="hidden" id="b-colorName">
+        <input type="hidden" id="b-colorHex" value="#cccccc">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>পরিমাণ (পিস)</label>
+          <input type="number" id="b-qty" min="1" placeholder="যেমন: ৫০">
+        </div>
+        <div class="field">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="b-note" placeholder="বিশেষ তথ্য">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="addEntry('balish')">✔ যোগ করুন</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-head">
+        <h2>📋 বালিশ বিক্রয় তালিকা</h2>
+        <span class="rec-count" id="b-rec-count"></span>
+      </div>
+      <div class="filter-row">
+        <input type="date" id="b-filter-date" onchange="renderTable('balish')">
+        <select id="b-filter-color" onchange="renderTable('balish')">
+          <option value="">— সব কালার —</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="clearFilter('balish')">✖ সরান</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>তারিখ</th><th>কালার</th><th>পরিমাণ</th><th>নোট</th><th></th></tr></thead>
+          <tbody id="b-tbody"></tbody>
+        </table>
+        <div id="b-empty" class="empty-state" style="display:none">
+          <div class="icon">📦</div><p>কোনো রেকর্ড নেই।</p>
+        </div>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">কালার ভিত্তিক সারসংক্ষেপ</div>
+        <div class="summary-grid" id="b-color-summary"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════ BABY TAB ═══════════════ -->
+<div id="tab-baby" class="tab-panel">
+
+  <div class="stats-bar">
+    <div class="stat-card blue"><div class="stat-label">আজ বেবি সেট</div><div class="stat-value" id="bb-today">০</div><div class="stat-sub">সেট</div></div>
+    <div class="stat-card purple"><div class="stat-label">মোট বেবি সেট</div><div class="stat-value" id="bb-total">০</div><div class="stat-sub">সেট</div></div>
+    <div class="stat-card orange"><div class="stat-label">এন্ট্রি</div><div class="stat-value" id="bb-records">০</div><div class="stat-sub">টি</div></div>
+    <div class="stat-card green"><div class="stat-label">কালার</div><div class="stat-value" id="bb-colors">০</div><div class="stat-sub">ধরন</div></div>
+  </div>
+
+  <main>
+    <div class="form-card">
+      <h2 class="baby-title">🧸 বেবি সেট বিক্রয় যোগ করুন</h2>
+
+      <div class="field">
+        <label>তারিখ</label>
+        <input type="date" id="bb-date">
+      </div>
+
+      <div class="field">
+        <label>কালার বেছে নিন</label>
+        <div class="color-selector" id="bbColorSelector">
+          <div class="color-opt" data-color="গোলাপী" data-hex="#EC4899" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#EC4899"></span>গোলাপী
+          </div>
+          <div class="color-opt" data-color="হলুদ" data-hex="#EAB308" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#EAB308"></span>হলুদ
+          </div>
+          <div class="color-opt" data-color="নীল" data-hex="#3B82F6" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#3B82F6"></span>নীল
+          </div>
+          <div class="color-opt" data-color="সাদা" data-hex="#CBD5E1" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#CBD5E1"></span>সাদা
+          </div>
+          <div class="color-opt" data-color="সবুজ" data-hex="#22C55E" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#22C55E"></span>সবুজ
+          </div>
+          <div class="color-opt" data-color="other" data-hex="#cccccc" onclick="selectColor('bb',this)">
+            <span class="cdot" style="background:#cccccc"></span>অন্য
+          </div>
+        </div>
+        <div class="custom-color-row" id="bb-custom-row" style="display:none">
+          <input type="text" id="bb-custom-name" placeholder="কালারের নাম লিখুন">
+          <input type="color" id="bb-custom-hex" value="#cccccc">
+        </div>
+        <input type="hidden" id="bb-colorName">
+        <input type="hidden" id="bb-colorHex" value="#cccccc">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>পরিমাণ (সেট)</label>
+          <input type="number" id="bb-qty" min="1" placeholder="যেমন: ২০">
+        </div>
+        <div class="field">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="bb-note" placeholder="বিশেষ তথ্য">
+        </div>
+      </div>
+
+      <button class="btn btn-baby" onclick="addEntry('baby')">✔ যোগ করুন</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <h2>🧸 বেবি সেট বিক্রয় তালিকা</h2>
+        <span class="rec-count" id="bb-rec-count"></span>
+      </div>
+      <div class="filter-row">
+        <input type="date" id="bb-filter-date" onchange="renderTable('baby')">
+        <select id="bb-filter-color" onchange="renderTable('baby')">
+          <option value="">— সব কালার —</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="clearFilter('baby')">✖ সরান</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>তারিখ</th><th>কালার</th><th>পরিমাণ</th><th>নোট</th><th></th></tr></thead>
+          <tbody id="bb-tbody"></tbody>
+        </table>
+        <div id="bb-empty" class="empty-state" style="display:none">
+          <div class="icon">🧸</div><p>কোনো রেকর্ড নেই।</p>
+        </div>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">কালার ভিত্তিক সারসংক্ষেপ</div>
+        <div class="summary-grid" id="bb-color-summary"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-bg" id="shareModal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <h3>📤 মালিককে রিপোর্ট পাঠান</h3>
+    <p class="sub">তারিখ বেছে রিপোর্ট তৈরি করুন, তারপর কপি করে WhatsApp বা SMS-এ পাঠান।</p>
+
+    <div class="share-date-filter">
+      <input type="date" id="share-from" placeholder="শুরু তারিখ">
+      <input type="date" id="share-to" placeholder="শেষ তারিখ">
+      <select id="share-type">
+        <option value="all">বালিশ + বেবি সেট</option>
+        <option value="balish">শুধু বালিশ</option>
+        <option value="baby">শুধু বেবি সেট</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:12px;padding:10px" onclick="generateReport()">🔄 রিপোর্ট তৈরি করুন</button>
+
+    <textarea id="reportBox" readonly placeholder="রিপোর্ট এখানে দেখাবে..."></textarea>
+
+    <div class="modal-btns">
+      <button class="btn-copy" onclick="copyReport()">📋 কপি করুন</button>
+      <button class="btn-share" onclick="shareWhatsApp()">💬 WhatsApp</button>
+    </div>
+    <button class="btn-close-modal" onclick="closeModal()">✖ বন্ধ করুন</button>
+  </div>
+</div>
+
+<div id="toast">✔ কপি হয়েছে!</div>
+
+<script>
+// ── DATA STORE ──
+let bEntries  = JSON.parse(localStorage.getItem('balishEntries') || '[]');
+let bbEntries = JSON.parse(localStorage.getItem('babyEntries')   || '[]');
+
+// ── PRESET COLORS ──
+const PRESET = {
+  'লাল':'#EF4444','নীল':'#3B82F6','কফি':'#92400E',
+  'এশ':'#94A3B8','সবুজ':'#22C55E','গোলাপী':'#EC4899',
+  'হলুদ':'#EAB308','সাদা':'#CBD5E1','কমলা':'#F97316',
+  'বেগুনি':'#A855F7','ধূসর':'#6B7A8D'
+};
+
+// ── TAB SWITCH ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(tab==='balish'||tab==='baby'){
+    document.getElementById('tab-'+tab).classList.add('active');
+    btn.classList.add('active');
+  }
+}
+
+// ── COLOR SELECT ──
+function selectColor(prefix, el) {
+  const container = document.getElementById(prefix+'ColorSelector');
+  container.querySelectorAll('.color-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  if(prefix==='bb') el.classList.add('baby-color');
+
+  const colorName = el.dataset.color;
+  const customRow = document.getElementById(prefix+'-custom-row');
+
+  if(colorName === 'other'){
+    customRow.style.display='flex';
+    document.getElementById(prefix+'-colorName').value = '';
+    document.getElementById(prefix+'-colorHex').value  = document.getElementById(prefix+'-custom-hex').value;
+  } else {
+    customRow.style.display='none';
+    document.getElementById(prefix+'-colorName').value = colorName;
+    document.getElementById(prefix+'-colorHex').value  = el.dataset.hex;
+  }
+}
+
+// ── ADD ENTRY ──
+function addEntry(type) {
+  const p = type==='balish' ? 'b' : 'bb';
+  const date     = document.getElementById(p+'-date').value;
+  let colorName  = document.getElementById(p+'-colorName').value.trim();
+  let colorHex   = document.getElementById(p+'-colorHex').value;
+  const qty      = parseInt(document.getElementById(p+'-qty').value);
+  const note     = document.getElementById(p+'-note').value.trim();
+
+  // handle custom
+  if(!colorName){
+    colorName = document.getElementById(p+'-custom-name').value.trim();
+    colorHex  = document.getElementById(p+'-custom-hex').value;
+  }
+
+  if(!date)        { showToast('তারিখ দিন!');return; }
+  if(!colorName)   { showToast('কালার বেছে নিন!');return; }
+  if(!qty||qty<1)  { showToast('পরিমাণ দিন!');return; }
+
+  const entry = {id:Date.now(), date, colorName, colorHex, qty, note};
+  if(type==='balish') bEntries.push(entry);
+  else bbEntries.push(entry);
+
+  saveAll();
+  // reset form
+  document.getElementById(p+'-qty').value='';
+  document.getElementById(p+'-note').value='';
+  document.getElementById(p+'-custom-name') && (document.getElementById(p+'-custom-name').value='');
+  document.getElementById(p+'-custom-row').style.display='none';
+  document.getElementById(p+'-colorName').value='';
+  document.getElementById(p+'ColorSelector').querySelectorAll('.color-opt').forEach(o=>o.classList.remove('selected','baby-color'));
+  showToast('✔ এন্ট্রি যোগ হয়েছে!');
+}
+
+// ── DELETE ──
+function deleteEntry(type, id) {
+  if(!confirm('এই রেকর্ড মুছবেন?')) return;
+  if(type==='balish') bEntries=bEntries.filter(e=>e.id!==id);
+  else bbEntries=bbEntries.filter(e=>e.id!==id);
+  saveAll();
+}
+
+// ── SAVE ──
+function saveAll(){
+  localStorage.setItem('balishEntries', JSON.stringify(bEntries));
+  localStorage.setItem('babyEntries',   JSON.stringify(bbEntries));
+  renderAll();
+}
+
+function renderAll(){
+  renderStats('balish'); renderStats('baby');
+  renderTable('balish'); renderTable('baby');
+  renderColorFilter('balish'); renderColorFilter('baby');
+  renderSummary('balish'); renderSummary('baby');
+}
+
+// ── STATS ──
+function renderStats(type){
+  const entries = type==='balish' ? bEntries : bbEntries;
+  const pfx = type==='balish' ? 'bs' : 'bb';
+  const today = todayStr();
+  const todayQ = entries.filter(e=>e.date===today).reduce((s,e)=>s+e.qty,0);
+  const totalQ = entries.reduce((s,e)=>s+e.qty,0);
+  const colors = new Set(entries.map(e=>e.colorName));
+  document.getElementById(pfx+'-today').textContent   = todayQ;
+  document.getElementById(pfx+'-total').textContent   = totalQ;
+  document.getElementById(pfx+'-records').textContent = entries.length;
+  document.getElementById(pfx+'-colors').textContent  = colors.size;
+}
+
+// ── TABLE ──
+function renderTable(type){
+  const entries = type==='balish' ? bEntries : bbEntries;
+  const pfx = type==='balish' ? 'b' : 'bb';
+  const fd = document.getElementById(pfx+'-filter-date').value;
+  const fc = document.getElementById(pfx+'-filter-color').value;
+  const unit = type==='balish' ? 'পিস' : 'সেট';
+
+  let filtered = entries.filter(e=>{
+    if(fd && e.date!==fd) return false;
+    if(fc && e.colorName!==fc) return false;
+    return true;
+  });
+
+  document.getElementById(pfx+'-rec-count').textContent = filtered.length+' টি রেকর্ড';
+  const tbody = document.getElementById(pfx+'-tbody');
+  const empty = document.getElementById(pfx+'-empty');
+
+  if(!filtered.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  const sorted = [...filtered].sort((a,b)=>b.date.localeCompare(a.date));
+  const badgeCls = type==='baby' ? ' baby' : '';
+  tbody.innerHTML = sorted.map((e,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:0.75rem">${i+1}</td>
+      <td><strong>${fmtDate(e.date)}</strong></td>
+      <td><span class="color-chip"><span class="cdot-sm" style="background:${e.colorHex}"></span>${e.colorName}</span></td>
+      <td><span class="qty-badge${badgeCls}">${e.qty} ${unit}</span></td>
+      <td style="color:var(--muted);font-size:0.82rem">${e.note||'—'}</td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteEntry('${type}',${e.id})">🗑</button></td>
+    </tr>
+  `).join('');
+}
+
+// ── COLOR FILTER DROPDOWN ──
+function renderColorFilter(type){
+  const entries = type==='balish' ? bEntries : bbEntries;
+  const pfx = type==='balish' ? 'b' : 'bb';
+  const sel = document.getElementById(pfx+'-filter-color');
+  const cur = sel.value;
+  const colors = [...new Set(entries.map(e=>e.colorName))].sort();
+  sel.innerHTML = '<option value="">— সব কালার —</option>'+
+    colors.map(c=>`<option value="${c}"${c===cur?' selected':''}>${c}</option>`).join('');
+}
+
+// ── COLOR SUMMARY ──
+function renderSummary(type){
+  const entries = type==='balish' ? bEntries : bbEntries;
+  const pfx = type==='balish' ? 'b' : 'bb';
+  const unit = type==='balish' ? 'পিস' : 'সেট';
+  const grid = document.getElementById(pfx+'-color-summary');
+  const map = {};
+  entries.forEach(e=>{
+    if(!map[e.colorName]) map[e.colorName]={hex:e.colorHex,total:0};
+    map[e.colorName].total += e.qty;
+  });
+  const items = Object.entries(map).sort((a,b)=>b[1].total-a[1].total);
+  if(!items.length){ grid.innerHTML='<p style="color:var(--muted);font-size:0.82rem">ডেটা নেই।</p>'; return; }
+  grid.innerHTML = items.map(([name,{hex,total}])=>`
+    <div class="sum-item">
+      <div class="sum-dot" style="background:${hex}"></div>
+      <div><div class="sum-name">${name}</div><div class="sum-count">${total} ${unit}</div></div>
+    </div>
+  `).join('');
+}
+
+function clearFilter(type){
+  const pfx = type==='balish' ? 'b' : 'bb';
+  document.getElementById(pfx+'-filter-date').value='';
+  document.getElementById(pfx+'-filter-color').value='';
+  renderTable(type);
+}
+
+// ── SHARE / REPORT ──
+function openShareModal(){
+  document.getElementById('share-from').value = todayStr();
+  document.getElementById('share-to').value   = todayStr();
+  document.getElementById('shareModal').classList.add('open');
+  generateReport();
+}
+function closeModal(){ document.getElementById('shareModal').classList.remove('open'); }
+function closeModalBg(e){ if(e.target.id==='shareModal') closeModal(); }
+
+function generateReport(){
+  const from = document.getElementById('share-from').value;
+  const to   = document.getElementById('share-to').value;
+  const type = document.getElementById('share-type').value;
+
+  const filterE = (arr) => arr.filter(e=>{
+    if(from && e.date < from) return false;
+    if(to   && e.date > to)   return false;
+    return true;
+  });
+
+  let report = '';
+  const line = '─────────────────────\n';
+
+  report += '📦 বিক্রয় রিপোর্ট\n';
+  report += line;
+  report += `📅 ${from===to ? fmtDate(from) : fmtDate(from)+' থেকে '+fmtDate(to)}\n`;
+  report += `🕐 তৈরি: ${new Date().toLocaleString('bn-BD')}\n`;
+  report += line;
+
+  if(type==='all' || type==='balish'){
+    const entries = filterE(bEntries);
+    const total   = entries.reduce((s,e)=>s+e.qty,0);
+    const map     = {};
+    entries.forEach(e=>{ map[e.colorName]=(map[e.colorName]||0)+e.qty; });
+
+    report += '\n🛏️ বালিশ\n';
+    report += line;
+    if(!entries.length){
+      report += '  কোনো বিক্রয় নেই\n';
+    } else {
+      Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([c,q])=>{
+        report += `  • ${c}: ${q} পিস\n`;
+      });
+      report += `  ──────────\n`;
+      report += `  মোট: ${total} পিস\n`;
+    }
+  }
+
+  if(type==='all' || type==='baby'){
+    const entries = filterE(bbEntries);
+    const total   = entries.reduce((s,e)=>s+e.qty,0);
+    const map     = {};
+    entries.forEach(e=>{ map[e.colorName]=(map[e.colorName]||0)+e.qty; });
+
+    report += '\n🧸 বেবি সেট\n';
+    report += line;
+    if(!entries.length){
+      report += '  কোনো বিক্রয় নেই\n';
+    } else {
+      Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([c,q])=>{
+        report += `  • ${c}: ${q} সেট\n`;
+      });
+      report += `  ──────────\n`;
+      report += `  মোট: ${total} সেট\n`;
+    }
+  }
+
+  report += '\n'+line;
+  report += '✅ হিসাব শেষ।\n';
+  document.getElementById('reportBox').value = report;
+}
+
+function copyReport(){
+  const text = document.getElementById('reportBox').value;
+  if(!text.trim()){ showToast('আগে রিপোর্ট তৈরি করুন।'); return; }
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).then(()=>showToast('✔ কপি হয়েছে!')); }
+  else {
+    document.getElementById('reportBox').select();
+    document.execCommand('copy');
+    showToast('✔ কপি হয়েছে!');
+  }
+}
+
+function shareWhatsApp(){
+  const text = document.getElementById('reportBox').value;
+  if(!text.trim()){ showToast('আগে রিপোর্ট তৈরি করুন।'); return; }
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+// ── HELPERS ──
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function fmtDate(d){
+  if(!d) return '';
+  const [y,m,day]=d.split('-');
+  const months=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'];
+  return `${day} ${months[parseInt(m)-1]} ${y}`;
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ── INIT ──
+document.getElementById('b-date').value  = todayStr();
+document.getElementById('bb-date').value = todayStr();
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+renderAll();
+</script>
+</body>
+</html>
